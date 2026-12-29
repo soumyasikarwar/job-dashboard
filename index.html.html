@@ -1,0 +1,2855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Job search dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Fraunces:wght@600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #eef1ee;
+    --surface: #ffffff;
+    --surface-subtle: #f6f8f6;
+    --ink: #1b2a41;
+    --muted: #5d6b7e;
+    --line: #d5dcd8;
+    --accent: #2b50aa;
+    --accent-hover: #21408b;
+    --strong: #23775a;
+    --strong-bg: #e3f3ec;
+    --good: #a8730a;
+    --good-bg: #fbf1d8;
+    --stretch: #7a5a9e;
+    --stretch-bg: #efeaf6;
+    --danger: #b3392f;
+    --danger-bg: #fbe9e7;
+    --chip: #e3e9e5;
+    --warn: #fbf0d4;
+    --shadow: 0 2px 10px rgba(27, 42, 65, 0.05);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #141a22;
+      --surface: #1d2530;
+      --surface-subtle: #232d3a;
+      --ink: #e6eaf0;
+      --muted: #9aa7b8;
+      --line: #2e3a49;
+      --accent: #7ea2ff;
+      --accent-hover: #9ab6ff;
+      --strong: #5fcf9f;
+      --strong-bg: rgba(95, 207, 159, 0.14);
+      --good: #e3b04a;
+      --good-bg: rgba(227, 176, 74, 0.14);
+      --stretch: #b99ae0;
+      --stretch-bg: rgba(185, 154, 224, 0.16);
+      --danger: #f08076;
+      --danger-bg: rgba(240, 128, 118, 0.15);
+      --chip: #263140;
+      --warn: #3a3220;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #141a22;
+    --surface: #1d2530;
+    --surface-subtle: #232d3a;
+    --ink: #e6eaf0;
+    --muted: #9aa7b8;
+    --line: #2e3a49;
+    --accent: #7ea2ff;
+    --accent-hover: #9ab6ff;
+    --strong: #5fcf9f;
+    --strong-bg: rgba(95, 207, 159, 0.14);
+    --good: #e3b04a;
+    --good-bg: rgba(227, 176, 74, 0.14);
+    --stretch: #b99ae0;
+    --stretch-bg: rgba(185, 154, 224, 0.16);
+    --danger: #f08076;
+    --danger-bg: rgba(240, 128, 118, 0.15);
+    --chip: #263140;
+    --warn: #3a3220;
+    --shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 14px/1.5 "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .wrap {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 24px 16px 56px;
+  }
+
+  /* Header */
+  .header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  h1 {
+    font: 600 30px/1.15 "Fraunces", Georgia, serif;
+    margin: 0 0 6px;
+    letter-spacing: -0.01em;
+  }
+
+  .sub {
+    color: var(--muted);
+    margin: 0;
+    max-width: 66ch;
+    font-size: 14px;
+  }
+
+  .theme-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    flex-shrink: 0;
+    transition: transform 0.12s ease, border-color 0.15s ease;
+  }
+  .theme-btn:hover { border-color: var(--accent); }
+  .theme-btn:active { transform: scale(0.97); }
+
+  /* Warning banner */
+  .warn {
+    background: var(--warn);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    font-size: 13px;
+  }
+
+  /* Pipeline Stats */
+  .pipe {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+
+  .pipe-cell {
+    padding: 16px 18px;
+    border-right: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .pipe-cell:last-child { border-right: 0; }
+  .pipe-cell b {
+    font: 600 32px/1 "Fraunces", Georgia, serif;
+    color: var(--ink);
+  }
+  .pipe-cell span {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  /* Weekly goal bar */
+  .goal-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 14px 0 22px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    flex-wrap: wrap;
+    box-shadow: var(--shadow);
+  }
+  .goal-card label {
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--ink);
+  }
+  .goal-card input[type="number"] {
+    width: 68px;
+    text-align: center;
+    font-weight: 600;
+  }
+  .meter {
+    flex: 1;
+    min-width: 140px;
+    height: 10px;
+    background: var(--chip);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .meter i {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    border-radius: 999px;
+    transition: width 0.3s ease;
+  }
+  .meter-text {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* Inputs & Buttons */
+  input, select, textarea, button {
+    font: inherit;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 7px 10px;
+  }
+  button { cursor: pointer; }
+  :is(input, select, textarea, button, a):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 500;
+    padding: 7px 13px;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+  }
+  :root[data-theme="dark"] .primary,
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .primary {
+      color: #0e141c;
+      font-weight: 600;
+    }
+  }
+  .primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .primary:active { transform: scale(0.97); }
+
+  .secondary {
+    background: var(--surface);
+    border-color: var(--line);
+    color: var(--ink);
+    font-weight: 500;
+    padding: 7px 13px;
+    white-space: nowrap;
+  }
+  .secondary:hover { border-color: var(--accent); }
+
+  .btn-remove {
+    font-size: 12px;
+    padding: 5px 10px;
+    color: var(--muted);
+  }
+  .btn-remove.confirm {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 16px;
+  }
+  .tabs button {
+    border: 0;
+    border-bottom: 3px solid transparent;
+    border-radius: 0;
+    background: none;
+    padding: 10px 16px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: -1px;
+    transition: color 0.15s ease;
+  }
+  .tabs button:hover { color: var(--ink); }
+  .tabs button[aria-selected="true"] {
+    color: var(--ink);
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* Toolbar (Search, Filters, Add Role) */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    flex: 1;
+  }
+  .search-input {
+    min-width: 220px;
+    max-width: 320px;
+    width: 100%;
+    padding-left: 12px;
+  }
+  .filter-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .pill {
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    transition: all 0.15s ease;
+  }
+  .pill:hover { color: var(--ink); border-color: var(--accent); }
+  .pill[aria-pressed="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--surface);
+  }
+
+  /* Tables */
+  .scroll {
+    overflow-x: auto;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 920px;
+  }
+  th {
+    text-align: left;
+    padding: 12px 12px;
+    font-weight: 600;
+    color: var(--muted);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-subtle);
+  }
+  td {
+    padding: 12px 12px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  tbody tr:hover:not(.grp) {
+    background: var(--surface-subtle);
+  }
+  tr.grp td {
+    background: var(--chip);
+    font-weight: 600;
+    font-size: 13px;
+    padding: 8px 12px;
+    color: var(--ink);
+  }
+  tr:last-child td { border-bottom: 0; }
+
+  .why { color: var(--muted); font-size: 13px; line-height: 1.45; }
+  .why-list {
+    margin: 0;
+    padding-left: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .why-list li::marker { color: var(--accent); }
+  .company-name { font-weight: 600; color: var(--ink); }
+  .role-name { font-weight: 500; color: var(--ink); }
+  .loc-text { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .salary-text { font-size: 13px; font-weight: 500; color: var(--ink); white-space: nowrap; }
+  .salary-input {
+    width: 100%;
+    min-width: 125px;
+    font-size: 12.5px;
+    padding: 5px 8px;
+    font-weight: 500;
+  }
+
+  /* Badges */
+  .tag {
+    display: inline-block;
+    font-weight: 600;
+    font-size: 12px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .Strong { color: var(--strong); background: var(--strong-bg); }
+  .Good { color: var(--good); background: var(--good-bg); }
+  .Stretch { color: var(--stretch); background: var(--stretch-bg); }
+
+  /* Status select */
+  select.status-select {
+    font-size: 13px;
+    font-weight: 500;
+    padding: 5px 8px;
+  }
+  select.Rejected { color: var(--danger); border-color: var(--danger); background: var(--danger-bg); }
+  select.Offer, select.Interview { color: var(--strong); border-color: var(--strong); background: var(--strong-bg); font-weight: 600; }
+  select.Heard\ back { color: var(--good); border-color: var(--good); background: var(--good-bg); }
+
+  a { color: var(--accent); text-decoration: none; font-weight: 500; }
+  a:hover { text-decoration: underline; }
+  .src { color: var(--muted); font-size: 12px; margin-bottom: 4px; }
+  .links { display: flex; gap: 10px; flex-wrap: wrap; font-size: 13px; }
+
+  /* Hiring manager outreach column */
+  .outreach-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 185px;
+  }
+  .email-input {
+    width: 100%;
+    font-size: 12.5px;
+    padding: 5px 8px;
+  }
+  .outreach-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .btn-sm {
+    font-size: 12px;
+    padding: 4px 9px;
+    border-radius: 6px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .btn-sm:hover { text-decoration: none; }
+  .btn-mail {
+    background: var(--chip);
+    border: 1px solid var(--line);
+    color: var(--ink);
+  }
+  .btn-mail:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-copy {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--muted);
+  }
+  .btn-copy:hover { border-color: var(--accent); color: var(--ink); }
+  .btn-copy.copied {
+    background: var(--strong-bg);
+    border-color: var(--strong);
+    color: var(--strong);
+  }
+  .query-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    color: var(--muted);
+    background: var(--surface-subtle);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 2px 7px;
+    margin-top: 6px;
+    cursor: pointer;
+  }
+  .query-chip:hover {
+    border-color: var(--accent);
+    color: var(--ink);
+  }
+
+  /* Floating Compose Email Window */
+  .compose-win {
+    position: fixed;
+    right: 20px;
+    bottom: 0;
+    width: min(460px, calc(100vw - 24px));
+    max-height: calc(100vh - 24px);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-bottom: 0;
+    border-radius: 12px 12px 0 0;
+    box-shadow: 0 12px 36px rgba(15, 23, 35, 0.28);
+    display: flex;
+    flex-direction: column;
+    z-index: 150;
+    overflow: hidden;
+  }
+  .compose-win[hidden] { display: none; }
+  .compose-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: var(--ink);
+    color: var(--surface);
+    font-weight: 600;
+    font-size: 13.5px;
+  }
+  .compose-header button {
+    background: transparent;
+    border: 0;
+    color: var(--surface);
+    font-size: 16px;
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+  .compose-header button:hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+  .compose-body {
+    padding: 10px 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+  }
+  .compose-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 6px;
+  }
+  .compose-row label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    min-width: 52px;
+  }
+  .compose-row input {
+    flex: 1;
+    border: 0;
+    padding: 4px 2px;
+    background: transparent;
+    font-size: 13px;
+  }
+  .compose-row input:focus-visible { outline: none; }
+  .compose-textarea {
+    width: 100%;
+    min-height: 190px;
+    resize: vertical;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+    background: var(--surface-subtle);
+  }
+  .attach-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px;
+    border: 1px dashed var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface-subtle);
+    font-size: 12.5px;
+    color: var(--muted);
+    flex-wrap: wrap;
+  }
+  .attach-name {
+    color: var(--ink);
+    font-weight: 500;
+    word-break: break-all;
+  }
+  .compose-note {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin: 0;
+  }
+  .compose-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    border-top: 1px solid var(--line);
+    background: var(--surface-subtle);
+    flex-wrap: wrap;
+  }
+  .compose-footer-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .note {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 12px;
+    max-width: 92ch;
+    line-height: 1.5;
+  }
+  .empty {
+    padding: 32px 20px;
+    text-align: center;
+    color: var(--muted);
+  }
+
+  /* Insights Tab */
+  .insights-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .insight-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+  .insight-card h3 {
+    font: 600 18px/1.25 "Fraunces", Georgia, serif;
+    margin: 0 0 14px;
+    color: var(--ink);
+  }
+  .insight-sub {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin: 12px 0 0;
+    line-height: 1.45;
+  }
+  .bar-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .bar-row {
+    display: grid;
+    grid-template-columns: 118px 1fr 56px;
+    gap: 12px;
+    align-items: center;
+    font-size: 13.5px;
+  }
+  .bar-label {
+    font-weight: 500;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .bar-track {
+    height: 8px;
+    background: var(--chip);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+  .bar-val {
+    text-align: right;
+    color: var(--muted);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .how-to-text {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+  @media (max-width: 960px) {
+    .insights-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 640px) {
+    .insights-grid { grid-template-columns: 1fr; }
+    .bar-row { grid-template-columns: 100px 1fr 52px; }
+  }
+
+  /* Notes & Prep */
+  .notes-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 135px;
+  }
+  .notes-preview {
+    font-size: 12px;
+    color: var(--muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .btn-prep {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 500;
+  }
+  .prep-box {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface-subtle);
+    font-size: 13px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    max-height: 260px;
+    overflow-y: auto;
+  }
+  .prep-box-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 35, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+  .modal-backdrop[hidden] { display: none; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 22px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+  }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .modal-header h2 {
+    font: 600 21px/1.2 "Fraunces", Georgia, serif;
+    margin: 0;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 12px;
+  }
+  .form-field.full { grid-column: 1 / -1; }
+  .form-field label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  /* Screenshot Importer & Dropzone */
+  .modal-lg {
+    max-width: 760px;
+  }
+  .toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .dropzone {
+    border: 2px dashed var(--line);
+    border-radius: var(--radius);
+    background: var(--surface-subtle);
+    padding: 26px 18px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .dropzone:hover, .dropzone.dragover {
+    border-color: var(--accent);
+    background: var(--chip);
+  }
+  .dropzone-icon {
+    font-size: 28px;
+    margin-bottom: 6px;
+  }
+  .dropzone-title {
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .dropzone-sub {
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .preview-wrap {
+    margin-top: 12px;
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: var(--surface-subtle);
+    max-height: 240px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .preview-wrap img {
+    max-width: 100%;
+    max-height: 240px;
+    object-fit: contain;
+    display: block;
+  }
+  .preview-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .import-error {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--danger-bg);
+    color: var(--danger);
+    border: 1px solid var(--danger);
+    font-size: 13px;
+  }
+  .import-loading {
+    margin-top: 14px;
+    padding: 18px;
+    text-align: center;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface-subtle);
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .spinner {
+    width: 24px;
+    height: 24px;
+    border: 3px solid var(--line);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+  .review-list {
+    margin-top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 300px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  .review-card {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    background: var(--surface-subtle);
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 10px;
+    align-items: start;
+  }
+  .review-card input[type="checkbox"] {
+    margin-top: 4px;
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .review-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 120px 110px;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .review-grid input, .review-grid select, .review-why {
+    width: 100%;
+    font-size: 13px;
+    padding: 5px 8px;
+  }
+  .review-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--muted);
+    flex-wrap: wrap;
+  }
+  .empty-state {
+    padding: 36px 20px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .empty-state h3 {
+    font: 600 20px/1.25 "Fraunces", Georgia, serif;
+    margin: 0;
+    color: var(--ink);
+  }
+  .empty-state p {
+    margin: 0;
+    color: var(--muted);
+    max-width: 48ch;
+    font-size: 14px;
+  }
+  .empty-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 6px;
+  }
+  @media (max-width: 640px) {
+    .review-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .pipe { grid-template-columns: repeat(2, 1fr); }
+    .pipe-cell:nth-child(2) { border-right: 0; }
+    .pipe-cell:nth-child(1), .pipe-cell:nth-child(2) { border-bottom: 1px solid var(--line); }
+    .pipe-cell b { font-size: 26px; }
+    h1 { font-size: 25px; }
+    .form-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- Header -->
+  <header class="header-row">
+    <div>
+      <h1>Job search dashboard</h1>
+      <p class="sub">All suggested roles across remote, cities in India, and international locations. Click “I applied” to move a role to your applied list and update your weekly counter.</p>
+    </div>
+    <button type="button" class="theme-btn" id="themeToggle" aria-label="Toggle color theme">
+      <span id="themeIcon">🌙</span>
+      <span id="themeLabel">Dark</span>
+    </button>
+  </header>
+  <p class="note" id="saveStatus" style="margin-top:-10px;margin-bottom:14px;">Saving changes in this browser.</p>
+
+  <div id="warn"></div>
+
+  <!-- 4-column pipeline stats -->
+  <section class="pipe" id="pipe" aria-label="Application pipeline summary"></section>
+
+  <!-- Weekly Goal Tracker -->
+  <div class="goal-card">
+    <label for="goal">Weekly goal</label>
+    <input id="goal" type="number" min="1" max="500" value="6">
+    <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="meterBar">
+      <i id="mt"></i>
+    </div>
+    <span class="meter-text" id="mtx">0 of 6 this week</span>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" aria-selected="true" data-tab="sug">Suggested roles</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="app" id="apptab">Already applied (0)</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="cant" id="canttab">Can't apply (0)</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="ins" id="instab">Insights</button>
+  </div>
+
+  <!-- Suggested Roles Panel -->
+  <section id="sug">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <input type="search" id="searchInput" class="search-input" placeholder="Search company or role…">
+        <div class="filter-pills" id="chanceFilters" role="group" aria-label="Filter by callback chance">
+          <button type="button" class="pill" data-chance="All" aria-pressed="true">All</button>
+          <button type="button" class="pill" data-chance="Strong" aria-pressed="false">Strong</button>
+          <button type="button" class="pill" data-chance="Good" aria-pressed="false">Good</button>
+          <button type="button" class="pill" data-chance="Stretch" aria-pressed="false">Stretch</button>
+        </div>
+        <span class="pill" aria-pressed="true" title="Only showing roles at or above 11 LPA (or equivalent)">Min: 11 LPA+</span>
+      </div>
+      <div class="toolbar-actions">
+        <button type="button" class="secondary" id="fetchMoreSuggestionsBtn">✨ Find fresh 11 LPA+ roles</button>
+        <button type="button" class="primary" id="openAddModal">+ Add role</button>
+      </div>
+    </div>
+
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:11%">Company</th>
+            <th style="width:13%">Role</th>
+            <th style="width:7%">Location</th>
+            <th style="width:10%">CTC / Salary</th>
+            <th style="width:21%">Why it fits you</th>
+            <th style="width:7%">Callback</th>
+            <th style="width:11%">Apply From</th>
+            <th style="width:13%">Hiring manager</th>
+            <th style="width:7%"></th>
+          </tr>
+        </thead>
+        <tbody id="sb"></tbody>
+      </table>
+    </div>
+    <p class="note">Callback chance is estimated from your resume and each posting: <strong>Strong</strong> means your experience matches closely, <strong>Good</strong> means you meet the basics, and <strong>Stretch</strong> means competitive or missing something.</p>
+  </section>
+
+  <!-- Already Applied Panel -->
+  <section id="app" hidden>
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <span style="color:var(--muted);font-size:13px;">Track statuses, dates, CTC/salaries, hiring manager outreach, and interview prep notes.</span>
+      </div>
+      <div class="toolbar-actions">
+        <button type="button" class="primary" id="openImportModal">+ Add manually</button>
+      </div>
+    </div>
+
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:11%">Company</th>
+            <th style="width:13%">Role</th>
+            <th style="width:7%">Location</th>
+            <th style="width:10%">CTC / Salary</th>
+            <th style="width:10%">Date applied</th>
+            <th style="width:7%">Callback</th>
+            <th style="width:10%">Status</th>
+            <th style="width:14%">Hiring manager</th>
+            <th style="width:12%">Notes &amp; Prep</th>
+            <th style="width:6%"></th>
+          </tr>
+        </thead>
+        <tbody id="ab"></tbody>
+      </table>
+    </div>
+    <p class="note">Set the date you applied so the weekly count stays accurate. Changing a status automatically updates the pipeline counts at the top.</p>
+  </section>
+
+  <!-- Can't Apply Panel -->
+  <section id="cant" hidden>
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <span style="color:var(--muted);font-size:13px;">Roles you can’t apply to right now (expired, location mismatch, or ineligible). Move any role back to Suggested if needed.</span>
+      </div>
+    </div>
+
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:12%">Company</th>
+            <th style="width:16%">Role</th>
+            <th style="width:10%">Location</th>
+            <th style="width:12%">CTC / Salary</th>
+            <th style="width:24%">Why it fits you</th>
+            <th style="width:9%">Callback</th>
+            <th style="width:9%">Source</th>
+            <th style="width:8%"></th>
+          </tr>
+        </thead>
+        <tbody id="cb"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Insights Panel -->
+  <section id="ins" hidden>
+    <div class="insights-grid" id="insightsGrid"></div>
+    <p class="note">Insights update automatically from your applied applications, weekly goal, callback ratings, and locations.</p>
+  </section>
+</div>
+
+<!-- Notes & AI Interview Prep Modal -->
+<div class="modal-backdrop" id="notesModal" hidden role="dialog" aria-modal="true" aria-labelledby="notesModalTitle">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="notesModalTitle">Notes &amp; Interview Prep</h2>
+      <button type="button" class="secondary" id="closeNotesModal" aria-label="Close modal" style="padding:4px 10px;">✕</button>
+    </div>
+    <p class="sub" id="notesRoleSubtitle" style="margin-bottom:12px;"></p>
+    <div class="form-field">
+      <label for="notesTextarea">Interview / Application Notes</label>
+      <textarea id="notesTextarea" rows="5" placeholder="Write recruiter call notes, interview questions asked, round details, topics to brush up on, or deadlines..."></textarea>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+      <span id="notesSaveHint" style="font-size:12px;color:var(--muted);">Auto-saved locally</span>
+      <button type="button" class="btn-sm btn-prep" id="generatePrepBtn" style="padding:7px 14px;font-size:13px;">✨ Suggest what to prepare</button>
+    </div>
+    <div id="prepLoading" class="import-loading" hidden>
+      <div class="spinner" aria-hidden="true"></div>
+      <div>Generating tailored interview prep from your notes…</div>
+    </div>
+    <div id="prepError" class="import-error" hidden></div>
+    <div id="prepSection" hidden>
+      <div class="prep-box-header">
+        <span>Recommended Prep Plan</span>
+      </div>
+      <div class="prep-box" id="prepOutput"></div>
+    </div>
+    <div class="modal-actions" style="margin-top:16px;">
+      <button type="button" class="primary" id="doneNotesModal">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- Floating In-Page Compose Window -->
+<div class="compose-win" id="composeWin" hidden role="dialog" aria-label="Compose outreach email">
+  <div class="compose-header">
+    <span id="composeTitle">New Email</span>
+    <button type="button" id="closeComposeBtn" aria-label="Close compose window">✕</button>
+  </div>
+  <div class="compose-body">
+    <div class="compose-row">
+      <label for="composeTo">To</label>
+      <input type="email" id="composeTo" placeholder="hiring@company.com">
+    </div>
+    <div class="compose-row">
+      <label for="composeSubject">Subject</label>
+      <input type="text" id="composeSubject" placeholder="Subject">
+    </div>
+    <textarea id="composeMessage" class="compose-textarea" aria-label="Email message"></textarea>
+    <div class="attach-bar">
+      <input type="file" id="resumeFileInput" accept=".pdf,.doc,.docx" hidden>
+      <span id="resumeStatus">No resume attached yet</span>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn-sm btn-copy" id="attachResumeBtn">📎 Attach resume</button>
+        <button type="button" class="btn-sm btn-copy" id="removeResumeBtn" hidden>Remove</button>
+      </div>
+    </div>
+    <p class="compose-note">Note: Browsers can’t auto-attach local files into external mail apps for security reasons, so after clicking <strong>Open in Gmail / Mail</strong>, attach your saved resume once there.</p>
+  </div>
+  <div class="compose-footer">
+    <div class="compose-footer-left">
+      <a class="primary btn-sm" id="composeMailtoLink" href="mailto:" style="color:#fff;padding:7px 12px;">Open in Mail App</a>
+      <button type="button" class="btn-sm btn-copy" id="composeCopyBtn" style="padding:7px 10px;">📋 Copy email</button>
+    </div>
+    <button type="button" class="btn-sm btn-copy" id="composeDiscardBtn" style="padding:7px 10px;">Discard</button>
+  </div>
+</div>
+
+<!-- Add Custom Role Modal -->
+<div class="modal-backdrop" id="addModal" hidden role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="addModalTitle">Add custom role</h2>
+      <button type="button" class="secondary" id="closeAddModal" aria-label="Close modal" style="padding:4px 10px;">✕</button>
+    </div>
+    <form id="addRoleForm">
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="fCompany">Company *</label>
+          <input id="fCompany" type="text" required placeholder="e.g., Decathlon">
+        </div>
+        <div class="form-field">
+          <label for="fRole">Role *</label>
+          <input id="fRole" type="text" required placeholder="e.g., Category Manager">
+        </div>
+        <div class="form-field">
+          <label for="fLocation">Location *</label>
+          <input id="fLocation" type="text" required list="citySuggestions" placeholder="e.g., Remote, Bangalore, Mumbai, London">
+          <datalist id="citySuggestions">
+            <option value="Remote">
+            <option value="Bangalore">
+            <option value="Gurugram">
+            <option value="Delhi">
+            <option value="Mumbai">
+            <option value="Hyderabad">
+            <option value="Pune">
+            <option value="Chennai">
+            <option value="Noida">
+            <option value="Dubai, UAE">
+            <option value="London, UK">
+            <option value="Singapore">
+          </datalist>
+        </div>
+        <div class="form-field">
+          <label for="fChance">Callback chance *</label>
+          <select id="fChance">
+            <option value="Strong">Strong</option>
+            <option value="Good" selected>Good</option>
+            <option value="Stretch">Stretch</option>
+          </select>
+        </div>
+        <div class="form-field full">
+          <label for="fSalary">CTC / Salary (optional)</label>
+          <input id="fSalary" type="text" placeholder="e.g., 12 LPA or ₹10–15 LPA or $55k–$75k">
+        </div>
+        <div class="form-field full">
+          <label for="fWhy">Why it fits you (one pointer per line)</label>
+          <textarea id="fWhy" rows="3" placeholder="e.g., Multi-marketplace P&L (Amazon, Walmart) matches core brief&#10;Helium10 + Excel pricing/margin audits"></textarea>
+        </div>
+        <div class="form-field">
+          <label for="fSource">Source / Board</label>
+          <input id="fSource" type="text" placeholder="e.g., LinkedIn, Company site">
+        </div>
+        <div class="form-field">
+          <label for="fUrl">Direct posting URL (optional)</label>
+          <input id="fUrl" type="url" placeholder="https://...">
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="secondary" id="cancelAddModal">Cancel</button>
+        <button type="submit" class="primary">Add to suggested</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Import / Add Manually by Link Modal (Gemini AI) -->
+<div class="modal-backdrop" id="importModal" hidden role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h2 id="importModalTitle">Add applied role by link</h2>
+      <button type="button" class="secondary" id="closeImportModal" aria-label="Close modal" style="padding:4px 10px;">✕</button>
+    </div>
+    <p class="sub" style="margin-bottom:14px;">Paste a job posting URL (LinkedIn, Indeed, Naukri, Wellfound, Ashby, or company careers page). We’ll fetch the role details so you can review and add it straight to <strong>Already applied</strong>.</p>
+
+    <form id="linkFetchForm">
+      <div class="form-grid">
+        <div class="form-field full">
+          <label for="jobLinkInput">Job posting link *</label>
+          <input id="jobLinkInput" type="url" required placeholder="https://www.linkedin.com/jobs/view/4502332577/">
+        </div>
+        <div class="form-field">
+          <label for="linkCompanyHint">Company (optional override)</label>
+          <input id="linkCompanyHint" type="text" placeholder="Auto-detect if blank">
+        </div>
+        <div class="form-field">
+          <label for="linkRoleHint">Role title (optional override)</label>
+          <input id="linkRoleHint" type="text" placeholder="Auto-detect if blank">
+        </div>
+      </div>
+      <div class="modal-actions" style="justify-content:flex-start;margin-top:4px;">
+        <button type="submit" class="primary" id="extractBtn">Fetch details &amp; preview</button>
+      </div>
+    </form>
+
+    <div id="importLoading" class="import-loading" hidden>
+      <div class="spinner" aria-hidden="true"></div>
+      <div>Fetching job details from the link and matching against your profile…</div>
+    </div>
+
+    <div id="importError" class="import-error" hidden></div>
+
+    <div id="reviewSection" hidden>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:8px;flex-wrap:wrap;">
+        <strong id="reviewCountLabel">Fetched role — review before adding</strong>
+        <button type="button" class="secondary" id="toggleAllReview" style="padding:4px 10px;font-size:12px;" hidden>Deselect all</button>
+      </div>
+      <div class="review-list" id="reviewList"></div>
+      <div class="modal-actions" style="margin-top:14px;">
+        <button type="button" class="secondary" id="cancelImportModal">Cancel</button>
+        <button type="button" class="primary" id="confirmImportBtn">Add to Already applied</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const KEY = "jobdash_v4";
+  const THEME_KEY = "jobdash_theme";
+  const STATUSES = ["Applied", "Heard back", "Interview", "Offer", "Rejected"];
+  const MIN_LPA = 11;
+  let canSave = true;
+  let searchQuery = "";
+  let activeChance = "All";
+
+  const DEFAULT_SUGGESTED = [
+    ["HealthSense","Category Manager (marketplace and quick commerce)","Bangalore","Strong",["Wellness + marketplace chops fit immediately","Focus on pack-size architecture, review velocity & SLA fill","Highlight rapid-replenishment stockout defense"],"Indeed","Category Manager HealthSense",""],
+    ["Triomphe Digital Technology","Business Manager, E-commerce","Bangalore","Good",["Right at 3–5 yr window for commercial ownership","Win on vendor negotiation, JBPs & net-contribution growth","Connect ad spend directly to gross-margin expansion"],"Indeed","Business Manager E-commerce Triomphe Digital Technology",""]
+  ];
+
+  const DEFAULT_EMAILS = {
+    "amazon": "",
+    "amazon india": "",
+    "viaterra travel gear": "",
+    "tulfa": "",
+    "maadho": "",
+    "aureate labs": "",
+    "sellrz": "",
+    "nykaa fashion": "careers@nykaa.com",
+    "myntra": "careers@myntra.com",
+    "naturegirl solutions": "",
+    "healthsense": "",
+    "amec codex": "",
+    "clicktech retail": "",
+    "wakefit": "",
+    "triomphe digital technology": "",
+    "urban company": "careers@urbancompany.com",
+    "appsforbharat": "",
+    "nutrabay": "careers@nutrabay.com",
+    "ferns n petals": "careers@fnp.com",
+    "google": "",
+    "c.a. fortune": "",
+    "unbox health": "",
+    "merchantbots": "",
+    "first club": ""
+  };
+
+  const DEFAULT_SALARIES = {
+    "amazon|account manager (remote, india)": "₹7.3–18.9 LPA (est.)",
+    "viaterra travel gear|amazon marketplace manager (india and international)": "₹6–11 LPA (est.)",
+    "tulfa|amazon and us e-commerce marketplace manager": "₹7–13 LPA (est.)",
+    "maadho|senior amazon marketplace manager (usa)": "₹11–18 LPA (est.)",
+    "aureate labs|marketplace account executive: amazon and walmart": "₹4.5–8 LPA (est.)",
+    "myntra|associate, category management": "₹8.6–15 LPA (est.)",
+    "fleek|key account manager": "₹10–18 LPA (est.)",
+    "swish|associate category manager": "₹11–16 LPA (est.)",
+    "keystonne|e-commerce & category manager (keystonne store)": "₹4–10 LPA",
+    "naturegirl solutions|ecommerce category manager": "₹6–11 LPA (est.)",
+    "healthsense|category manager (marketplace and quick commerce)": "₹8–14 LPA (est.)",
+    "amec codex|category manager": "₹6.5–11.5 LPA (est.)",
+    "clicktech retail|senior category manager": "₹8.4–14.6 LPA (est.)",
+    "wakefit|assistant category manager": "₹11–16 LPA (est.)",
+    "triomphe digital technology|business manager, e-commerce": "₹8–14 LPA (est.)",
+    "amazon india|category manager (customer category manager roles)": "₹16–26 LPA (est.)",
+    "urban company|senior category manager, operations": "₹14.2–24 LPA (est.)",
+    "appsforbharat|senior category manager, quick commerce": "₹14–22 LPA (est.)",
+    "nutrabay|manager, marketplace (amazon and quick commerce)": "₹10–18 LPA (est.)",
+    "ferns n petals|assistant manager, category": "₹6–10.5 LPA (est.)",
+    "google|business development consultant (english, hindi)": "₹12–20 LPA (est.)",
+    "google|account strategist roles": "₹14–24 LPA (est.)",
+    "c.a. fortune|e-commerce client partnership manager": "$55k–$75k / yr (est.)",
+    "unbox health|distribution and partnerships": "₹7–12 LPA (est.)",
+    "merchantbots|growth executive": "₹4.5–8 LPA (est.)",
+    "first club|category demand management": "₹9–15 LPA (est.)"
+  };
+
+  let state = {
+    applied: [
+      { c: "Fleek", r: "Key Account Manager", l: "Delhi / India", h: "Strong", s: "Applied", d: "2026-12-26" },
+      { c: "Myntra", r: "Associate, Category Management", l: "Bangalore", h: "Good", s: "Applied", d: "2026-12-26" },
+      { c: "Google", r: "Account Strategist roles", l: "Hyderabad / Gurugram", h: "Stretch", s: "Applied", d: "" },
+      { c: "C.A. Fortune", r: "E-commerce Client Partnership Manager", l: "Remote", h: "Stretch", s: "Applied", d: "" },
+      { c: "Unbox Health", r: "Distribution and partnerships", l: "Bangalore", h: "Good", s: "Applied", d: "" },
+      { c: "MerchantBots", r: "Growth Executive", l: "Remote", h: "Good", s: "Rejected", d: "" },
+      { c: "First Club", r: "Category Demand Management", l: "Bangalore", h: "Good", s: "Rejected", d: "" }
+    ],
+    cantApply: [],
+    customSuggested: [],
+    emails: {},
+    salaries: {},
+    notes: {},
+    goal: 6
+  };
+
+  function $(id) { return document.getElementById(id); }
+
+  function esc(str) {
+    return String(str).replace(/[&<>"]/g, (ch) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"
+    })[ch]);
+  }
+
+  function formatWhyPointers(why) {
+    if (Array.isArray(why)) {
+      const items = why.map((s) => String(s || "").trim()).filter(Boolean);
+      if (!items.length) return "";
+      return `<ul class="why-list">${items.map((pt) => `<li>${esc(pt)}</li>`).join("")}</ul>`;
+    }
+    const parts = String(why || "")
+      .split(/\n+|;\s*/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (parts.length > 1) {
+      return `<ul class="why-list">${parts.map((pt) => `<li>${esc(pt)}</li>`).join("")}</ul>`;
+    }
+    return esc(why || "");
+  }
+
+  function today() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  function roleKey(company, role) {
+    return (company + "|" + role).toLowerCase().trim();
+  }
+
+  function buildOutreach(company, role) {
+    const subject = `Application for ${role} — E-commerce & Category Management`;
+    const body = `Hi ${company} Hiring Team,
+
+I noticed the ${role} opening and wanted to share my profile. I bring 3 years of hands-on experience in e-commerce and category management across Amazon, Walmart, eBay, and Temu—covering P&L growth, pricing, inventory, compliance, listing optimization, and Helium10 analytics.
+
+I’d love to discuss how I can help drive category growth and operational efficiency for ${company}. I have my resume ready to share.
+
+Best regards,`;
+    return { subject, body };
+  }
+
+  const OFFICIAL_CAREERS = {
+    "amazon": "https://www.amazon.jobs/en/",
+    "amazon india": "https://www.amazon.jobs/en/",
+    "viaterra travel gear": "https://viaterra.in/pages/careers",
+    "tulfa": "https://www.tulfa.com/careers/",
+    "maadho": "https://www.linkedin.com/company/maadho/jobs/",
+    "aureate labs": "https://aureatelabs.com/careers/",
+    "sellrz": "https://www.sellrz.com/en/career/",
+    "nykaa fashion": "https://www.nykaafashion.com/careers",
+    "myntra": "https://careers.myntra.com/",
+    "naturegirl solutions": "https://www.linkedin.com/company/naturegirl-solutions/jobs/",
+    "healthsense": "https://healthsense.in/pages/careers",
+    "amec codex": "https://www.linkedin.com/company/amec-codex/jobs/",
+    "clicktech retail": "https://www.linkedin.com/company/clicktech-retail/jobs/",
+    "wakefit": "https://www.wakefit.co/careers",
+    "triomphe digital technology": "https://www.linkedin.com/company/triomphe-digital-technology/jobs/",
+    "urban company": "https://careers.urbancompany.com/",
+    "appsforbharat": "https://careers.appsforbharat.com/",
+    "nutrabay": "https://nutrabay.com/pages/careers",
+    "ferns n petals": "https://www.fnp.com/careers",
+    "google": "https://www.google.com/about/careers/applications/jobs/results/"
+  };
+
+  function buildBoardLinks(company, role, location) {
+    // Secondary board links are intentionally omitted unless a verified job-ID URL
+    // is available on that platform, preventing generic search redirects.
+    return [];
+  }
+
+  function extractJobId(url) {
+    if (!url) return "";
+    const patterns = [
+      /[?&](?:jk|vjk|jobId|job_id|currentJobId|gh_jid|lever-source)=([A-Za-z0-9_-]+)/i,
+      /\/rc\/clk\?jk=([A-Za-z0-9_-]+)/i,
+      /\/viewjob\?jk=([A-Za-z0-9_-]+)/i,
+      /\/jobs?\/(?:[^/?#]*-)?(\d{5,})(?:[/?#]|$)/i,
+      /\/job-(\d{5,})(?:-|[/?#]|$)/i,
+      /-(\d{6,})(?:[/?#]|$)/
+    ];
+    for (const re of patterns) {
+      const m = String(url).match(re);
+      if (m && m[1]) return m[1];
+    }
+    return "";
+  }
+
+  function detectPlatformFromUrl(url) {
+    const u = String(url || "").toLowerCase();
+    if (u.includes("indeed.com")) return "Indeed";
+    return "";
+  }
+
+  function detectPlatformFromUrl(url) {
+    const u = String(url || "").toLowerCase();
+    if (u.includes("linkedin.com")) return "LinkedIn";
+    if (u.includes("indeed.com")) return "Indeed";
+    if (u.includes("wellfound.com")) return "Wellfound";
+    if (u.includes("naukri.com")) return "Naukri";
+    if (u.includes("ashbyhq.com")) return "Ashby";
+    return "";
+  }
+
+  function getEmail(company, role) {
+    const rk = roleKey(company, role);
+    if (state.emails && state.emails[rk] !== undefined) return state.emails[rk];
+    return DEFAULT_EMAILS[company.toLowerCase().trim()] || "";
+  }
+
+  function getSalary(company, role) {
+    const rk = roleKey(company, role);
+    if (state.salaries && state.salaries[rk] !== undefined) return state.salaries[rk];
+    return DEFAULT_SALARIES[rk] || "Not listed";
+  }
+
+  function parseSalaryToLpa(salaryText) {
+    const raw = String(salaryText || "").trim();
+    if (!raw || raw.toLowerCase() === "not listed") return null;
+    if (raw.includes("$")) {
+      const nums = (raw.match(/[\d.]+/g) || []).map(Number).filter((n) => !Number.isNaN(n));
+      if (!nums.length) return null;
+      const usd = Math.max(...nums);
+      const annualUsd = /\/\s*yr|per year|annual/i.test(raw) || usd >= 1000 ? usd : usd * 1000;
+      return (annualUsd * 85) / 100000;
+    }
+    const nums = (raw.match(/[\d.]+/g) || []).map(Number).filter((n) => !Number.isNaN(n));
+    if (!nums.length) return null;
+    const maxVal = Math.max(...nums);
+    if (/k\b/i.test(raw) && !/lpa/i.test(raw)) return (maxVal * 1000) / 100000;
+    return maxVal;
+  }
+
+  function meetsMinSalary(company, role) {
+    const lpa = parseSalaryToLpa(getSalary(company, role));
+    return lpa !== null && lpa >= MIN_LPA;
+  }
+
+  function renderSalaryCell(company, role) {
+    const salary = getSalary(company, role);
+    return `<input type="text" class="salary-input" data-salary-company="${esc(company)}" data-salary-role="${esc(role)}" value="${esc(salary === "Not listed" ? "" : salary)}" placeholder="e.g., 12 LPA or ₹10–15 LPA">`;
+  }
+
+  function renderOutreachCell(company, role) {
+    const email = getEmail(company, role);
+    return `
+      <div class="outreach-cell">
+        <input type="email" class="email-input" data-email-company="${esc(company)}" data-email-role="${esc(role)}" value="${esc(email)}" placeholder="Paste hiring manager / careers email">
+        <div class="outreach-actions">
+          <button type="button" class="btn-sm btn-mail" data-compose-company="${esc(company)}" data-compose-role="${esc(role)}">✉️ Send email</button>
+          <button type="button" class="btn-sm btn-copy" data-copy-company="${esc(company)}" data-copy-role="${esc(role)}">📋 Copy email</button>
+        </div>
+      </div>
+    `;
+  }
+
+  const RESUME_KEY = "jobdash_resume_name";
+  let activeCompose = { company: "", role: "" };
+
+  function updateResumeUI() {
+    let savedName = "";
+    try { savedName = localStorage.getItem(RESUME_KEY) || ""; } catch (e) {}
+    if (savedName) {
+      $("resumeStatus").innerHTML = `Attached: <span class="attach-name">${esc(savedName)}</span>`;
+      $("attachResumeBtn").textContent = "Change resume";
+      $("removeResumeBtn").hidden = false;
+    } else {
+      $("resumeStatus").textContent = "No resume attached yet";
+      $("attachResumeBtn").textContent = "📎 Attach resume";
+      $("removeResumeBtn").hidden = true;
+    }
+  }
+
+  function syncComposeMailto() {
+    const to = encodeURIComponent(($("composeTo").value || "").trim());
+    const su = encodeURIComponent($("composeSubject").value || "");
+    const bo = encodeURIComponent($("composeMessage").value || "");
+    $("composeMailtoLink").setAttribute("href", `mailto:${to}?subject=${su}&body=${bo}`);
+  }
+
+  function openCompose(company, role) {
+    activeCompose = { company, role };
+    const { subject, body } = buildOutreach(company, role);
+    const email = getEmail(company, role);
+    $("composeTitle").textContent = `Email — ${company}`;
+    $("composeTo").value = email;
+    $("composeSubject").value = subject;
+    $("composeMessage").value = body;
+    updateResumeUI();
+    syncComposeMailto();
+    $("composeWin").hidden = false;
+    $("composeTo").focus();
+  }
+
+  function closeCompose() {
+    $("composeWin").hidden = true;
+  }
+
+  function getAllSuggested() {
+    return [...(state.customSuggested || []), ...DEFAULT_SUGGESTED];
+  }
+
+  function applyTheme(theme) {
+    if (theme === "dark" || theme === "light") {
+      document.documentElement.setAttribute("data-theme", theme);
+    } else {
+      document.documentElement.removeAttribute("data-theme");
+    }
+    const isDark =
+      theme === "dark" ||
+      (!theme && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    $("themeIcon").textContent = isDark ? "☀️" : "🌙";
+    $("themeLabel").textContent = isDark ? "Light" : "Dark";
+  }
+
+  function initTheme() {
+    let saved = null;
+    try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
+    applyTheme(saved);
+    $("themeToggle").addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      const systemDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const isCurrentlyDark = current === "dark" || (!current && systemDark);
+      const next = isCurrentlyDark ? "light" : "dark";
+      applyTheme(next);
+      try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+    });
+  }
+
+  function loadState() {
+    try {
+      localStorage.setItem("__t", "1");
+      localStorage.removeItem("__t");
+    } catch (e) {
+      canSave = false;
+    }
+
+    if (canSave) {
+      try {
+        const raw = localStorage.getItem(KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.applied)) {
+            const mergedApplied = [...parsed.applied];
+            const existingKeys = new Set(mergedApplied.map((r) => roleKey(r.c, r.r)));
+            [
+              { c: "Fleek", r: "Key Account Manager", l: "Delhi / India", h: "Strong", s: "Applied", d: "2026-12-26" },
+              { c: "Myntra", r: "Associate, Category Management", l: "Bangalore", h: "Good", s: "Applied", d: "2026-12-26" }
+            ].forEach((seed) => {
+              if (!existingKeys.has(roleKey(seed.c, seed.r))) {
+                mergedApplied.unshift(seed);
+              }
+            });
+            state = {
+              applied: mergedApplied,
+              cantApply: Array.isArray(parsed.cantApply) ? parsed.cantApply : [],
+              customSuggested: Array.isArray(parsed.customSuggested) ? parsed.customSuggested : [],
+              emails: parsed.emails && typeof parsed.emails === "object" ? parsed.emails : {},
+              salaries: parsed.salaries && typeof parsed.salaries === "object" ? parsed.salaries : {},
+              notes: parsed.notes && typeof parsed.notes === "object" ? parsed.notes : {},
+              goal: Math.max(1, Math.min(500, Number(parsed.goal) || 6))
+            };
+          }
+        }
+      } catch (e) {}
+    }
+
+    $("warn").innerHTML = canSave
+      ? ""
+      : '<div class="warn">This browser isn’t allowing local storage, so your changes may reset when you close the page.</div>';
+    if ($("saveStatus")) {
+      $("saveStatus").textContent = canSave
+        ? "Saved locally in this browser (edits, statuses, emails, and notes stay here)."
+        : "Not saving locally — changes may reset if you close or refresh.";
+    }
+  }
+
+  function saveState() {
+    if (!canSave) return;
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+    } catch (e) {
+      canSave = false;
+      $("warn").innerHTML =
+        '<div class="warn">Saving failed, so changes may be lost when you close the page.</div>';
+    }
+  }
+
+  function renderStats() {
+    const weekAgo = Date.now() - 7 * 864e5;
+    const A = state.applied;
+    const thisWeek = A.filter((r) => r.d && new Date(r.d + "T00:00:00").getTime() >= weekAgo).length;
+    const heardBack = A.filter((r) => r.s !== "Applied").length;
+    const interviews = A.filter((r) => r.s === "Interview" || r.s === "Offer").length;
+
+    $("pipe").innerHTML = [
+      ["Applied this week", thisWeek],
+      ["Applied in total", A.length],
+      ["Heard back", heardBack],
+      ["Interviews", interviews]
+    ]
+      .map(([label, count]) => `<div class="pipe-cell"><b>${count}</b><span>${label}</span></div>`)
+      .join("");
+
+    const pct = Math.min(100, Math.round((thisWeek / state.goal) * 100));
+    $("mt").style.width = pct + "%";
+    $("meterBar").setAttribute("aria-valuenow", String(pct));
+    $("mtx").textContent = `${thisWeek} of ${state.goal} this week`;
+    $("goal").value = state.goal;
+    $("apptab").textContent = `Already applied (${A.length})`;
+    $("canttab").textContent = `Can't apply (${(state.cantApply || []).length})`;
+  }
+
+  function renderSuggested() {
+    const appliedKeys = new Set(state.applied.map((r) => roleKey(r.c, r.r)));
+    const cantKeys = new Set((state.cantApply || []).map((r) => roleKey(r.c, r.r)));
+    const allSuggested = getAllSuggested();
+    const q = searchQuery.toLowerCase().trim();
+    const rowsHtml = [];
+
+    const items = allSuggested
+      .map((item, idx) => ({ item, idx }))
+      .filter(({ item }) => {
+        const rk = roleKey(item[0], item[1]);
+        if (appliedKeys.has(rk) || cantKeys.has(rk)) return false;
+        const source = String(item[5] || "").toLowerCase();
+        const directUrl = item[7] && /^https?:\/\//i.test(item[7]) ? item[7].trim() : "";
+        const isIndeed = source.includes("indeed") || directUrl.toLowerCase().includes("indeed.com");
+        if (!isIndeed) return false;
+        if (!meetsMinSalary(item[0], item[1])) return false;
+        if (activeChance !== "All" && item[3] !== activeChance) return false;
+        if (q && !(
+          item[0].toLowerCase().includes(q) ||
+          item[1].toLowerCase().includes(q) ||
+          item[2].toLowerCase().includes(q)
+        )) return false;
+        return true;
+      });
+
+    items.forEach(({ item: p, idx }) => {
+      const directUrl = p[7] && /^https?:\/\//i.test(p[7]) ? p[7].trim() : "";
+      const sourceText = p[5] || "Indeed";
+      const queryText = `${p[0]} ${p[1]}`;
+
+      const applyCellHtml = `
+        <div class="links">${
+          directUrl
+            ? `<a target="_blank" rel="noopener" href="${esc(directUrl)}">${esc(sourceText)}</a>`
+            : `<span style="color:var(--ink);font-weight:500;">${esc(sourceText)}</span>`
+        }</div>
+        <button type="button" class="query-chip" data-copy-query="${esc(queryText)}" title="Copy company & role">⧉ Copy role</button>
+      `;
+
+      rowsHtml.push(`
+        <tr>
+          <td class="company-name">${esc(p[0])}</td>
+          <td class="role-name">${esc(p[1])}</td>
+          <td class="loc-text">${esc(p[2])}</td>
+          <td>${renderSalaryCell(p[0], p[1])}</td>
+          <td class="why">${formatWhyPointers(p[4])}</td>
+          <td><span class="tag ${esc(p[3])}">${esc(p[3])}</span></td>
+          <td>${applyCellHtml}</td>
+          <td>${renderOutreachCell(p[0], p[1])}</td>
+          <td>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <button type="button" class="primary" data-apply="${idx}">I applied</button>
+              <button type="button" class="secondary" data-cant="${idx}" style="font-size:12px;padding:5px 9px;">Can't apply</button>
+            </div>
+          </td>
+        </tr>
+      `);
+    });
+
+    $("sb").innerHTML = rowsHtml.length
+      ? rowsHtml.join("")
+      : `<tr><td colspan="9">${
+          q || activeChance !== "All"
+            ? '<div class="empty">No 11 LPA+ suggested roles match your current search or filter.</div>'
+            : `<div class="empty-state">
+                <h3>No 11 LPA+ suggestions left!</h3>
+                <p>Every suggested role at or above <strong>11 LPA</strong> has been moved to your <strong>Already applied</strong> tab or filtered out. Fetch fresh roles automatically or add one manually.</p>
+                <div class="empty-actions">
+                  <button type="button" class="primary" id="emptyFetchMoreBtn">✨ Find fresh 11 LPA+ roles</button>
+                  <button type="button" class="secondary" id="emptyAddBtn">+ Add custom role</button>
+                  <button type="button" class="secondary" id="restoreDefaultsBtn">Restore original suggestions</button>
+                </div>
+              </div>`
+        }</td></tr>`;
+  }
+
+  function renderApplied() {
+    if (!state.applied.length) {
+      $("ab").innerHTML = '<tr><td class="empty" colspan="10">Nothing here yet. Click “I applied” on a suggested role.</td></tr>';
+      return;
+    }
+
+    $("ab").innerHTML = state.applied
+      .map((r, i) => {
+        const options = STATUSES.map(
+          (st) => `<option value="${esc(st)}"${st === r.s ? " selected" : ""}>${esc(st)}</option>`
+        ).join("");
+        const noteEntry = (state.notes && state.notes[roleKey(r.c, r.r)]) || { text: "", prep: "" };
+        const hasNotes = Boolean(noteEntry.text && noteEntry.text.trim());
+        const preview = hasNotes
+          ? `<div class="notes-preview">${esc(noteEntry.text.trim())}</div>`
+          : "";
+        return `
+          <tr>
+            <td class="company-name">${esc(r.c)}</td>
+            <td class="role-name">${esc(r.r)}</td>
+            <td class="loc-text">${esc(r.l)}</td>
+            <td>${renderSalaryCell(r.c, r.r)}</td>
+            <td><input type="date" data-field="d" data-idx="${i}" value="${esc(r.d)}"></td>
+            <td><span class="tag ${esc(r.h)}">${esc(r.h)}</span></td>
+            <td><select class="status-select ${esc(r.s)}" data-field="s" data-idx="${i}">${options}</select></td>
+            <td>${renderOutreachCell(r.c, r.r)}</td>
+            <td>
+              <div class="notes-cell">
+                ${preview}
+                <button type="button" class="btn-sm btn-mail" data-notes-idx="${i}">${hasNotes || noteEntry.prep ? "📝 View / Prep" : "📝 Add notes"}</button>
+              </div>
+            </td>
+            <td><button type="button" class="btn-remove" data-remove="${i}">Remove</button></td>
+          </tr>
+        `;
+      })
+      .join("");
+  }
+
+  function renderCantApply() {
+    const list = state.cantApply || [];
+    if (!list.length) {
+      $("cb").innerHTML = '<tr><td class="empty" colspan="8">No roles in Can’t apply. Click “Can’t apply” on any suggested role to move it here.</td></tr>';
+      return;
+    }
+
+    $("cb").innerHTML = list
+      .map((r, i) => `
+        <tr>
+          <td class="company-name">${esc(r.c)}</td>
+          <td class="role-name">${esc(r.r)}</td>
+          <td class="loc-text">${esc(r.l)}</td>
+          <td>${renderSalaryCell(r.c, r.r)}</td>
+          <td class="why">${formatWhyPointers(r.why)}</td>
+          <td><span class="tag ${esc(r.h)}">${esc(r.h)}</span></td>
+          <td class="loc-text">${esc(r.src || "Indeed")}</td>
+          <td>
+            <button type="button" class="secondary" data-restore-cant="${i}" style="font-size:12px;padding:5px 9px;">Move back</button>
+          </td>
+        </tr>
+      `)
+      .join("");
+  }
+
+  function renderAll() {
+    renderStats();
+    renderSuggested();
+    renderApplied();
+    renderCantApply();
+    renderInsights();
+  }
+
+  function renderInsights() {
+    const applied = state.applied || [];
+    const suggested = getAllSuggested();
+    const appliedKeys = new Set(applied.map((r) => roleKey(r.c, r.r)));
+    const savedCount = suggested.filter((p) => !appliedKeys.has(roleKey(p[0], p[1]))).length;
+
+    const isReply = (s) => s === "Heard back" || s === "Interview" || s === "Offer";
+    const totalReplies = applied.filter((r) => isReply(r.s)).length;
+    const replyRate = applied.length ? Math.round((totalReplies / applied.length) * 100) : 0;
+
+    const standOrder = ["Saved", "Applied", "Heard back", "Interview", "Offer", "Rejected"];
+    const standCounts = {
+      Saved: savedCount,
+      Applied: 0,
+      "Heard back": 0,
+      Interview: 0,
+      Offer: 0,
+      Rejected: 0
+    };
+    applied.forEach((r) => {
+      if (standCounts[r.s] !== undefined) standCounts[r.s]++;
+    });
+    const maxStand = Math.max(1, ...standOrder.map((k) => standCounts[k]));
+
+    const standHtml = `<div class="bar-list">${standOrder.map((label) => {
+      const val = standCounts[label];
+      const pct = Math.round((val / maxStand) * 100);
+      return `
+        <div class="bar-row">
+          <span class="bar-label">${esc(label)}</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+          <span class="bar-val">${val}</span>
+        </div>
+      `;
+    }).join("")}</div>`;
+
+    const locBuckets = [
+      { label: "Remote", total: 0, replies: 0 },
+      { label: "Bangalore", total: 0, replies: 0 },
+      { label: "Other cities", total: 0, replies: 0 },
+      { label: "International", total: 0, replies: 0 }
+    ];
+    const classifyLoc = (loc) => {
+      const l = (loc || "").toLowerCase();
+      if (l.includes("remote")) return "Remote";
+      if (l.includes("bangalore") || l.includes("bengaluru")) return "Bangalore";
+      if (
+        l.includes("uk") || l.includes("london") || l.includes("usa") || l.includes("us") ||
+        l.includes("uae") || l.includes("dubai") || l.includes("singapore") || l.includes("canada") ||
+        l.includes("germany") || l.includes("europe") || l.includes("international")
+      ) return "International";
+      return "Other cities";
+    };
+    applied.forEach((r) => {
+      const bucketName = classifyLoc(r.l);
+      const bucket = locBuckets.find((b) => b.label === bucketName);
+      if (bucket) {
+        bucket.total++;
+        if (isReply(r.s)) bucket.replies++;
+      }
+    });
+
+    const locHtml = `<div class="bar-list">${locBuckets.map((b) => {
+      const pct = b.total ? Math.round((b.replies / b.total) * 100) : 0;
+      return `
+        <div class="bar-row">
+          <span class="bar-label">${esc(b.label)}</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+          <span class="bar-val">${b.replies}/${b.total}</span>
+        </div>
+      `;
+    }).join("")}</div>`;
+
+    const customKeys = new Set((state.customSuggested || []).map((p) => roleKey(p[0], p[1])));
+    const chanceBuckets = [
+      { label: "Strong", total: 0, replies: 0 },
+      { label: "Good", total: 0, replies: 0 },
+      { label: "Stretch", total: 0, replies: 0 },
+      { label: "Manual", total: 0, replies: 0 }
+    ];
+    applied.forEach((r) => {
+      const isManual = customKeys.has(roleKey(r.c, r.r)) || !DEFAULT_SUGGESTED.some((p) => roleKey(p[0], p[1]) === roleKey(r.c, r.r));
+      const targetLabel = isManual ? "Manual" : (chanceBuckets.some((b) => b.label === r.h) ? r.h : "Good");
+      const bucket = chanceBuckets.find((b) => b.label === targetLabel);
+      if (bucket) {
+        bucket.total++;
+        if (isReply(r.s)) bucket.replies++;
+      }
+    });
+
+    const chanceHtml = `<div class="bar-list">${chanceBuckets.map((b) => {
+      const pct = b.total ? Math.round((b.replies / b.total) * 100) : 0;
+      return `
+        <div class="bar-row">
+          <span class="bar-label">${esc(b.label)}</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+          <span class="bar-val">${b.replies}/${b.total}</span>
+        </div>
+      `;
+    }).join("")}</div>`;
+
+    $("insightsGrid").innerHTML = `
+      <div class="insight-card">
+        <h3>Where your applications stand</h3>
+        ${standHtml}
+      </div>
+      <div class="insight-card">
+        <h3>Replies by location</h3>
+        ${locHtml}
+        <p class="insight-sub">Replies out of applications. Overall reply rate: ${replyRate}%.</p>
+      </div>
+      <div class="insight-card">
+        <h3>Replies by callback chance</h3>
+        ${chanceHtml}
+        <p class="insight-sub">If Strong roles are not replying more than Stretch ones, tighten your resume for those roles.</p>
+      </div>
+      <div class="insight-card">
+        <h3>How to use this</h3>
+        <p class="how-to-text">Aim for 5 to 8 applications a week (or your custom goal). Start with Strong remote roles, then Good Bangalore and city roles, and add a few Stretch roles with a referral. Follow up after 7 days of silence. Tailor your resume headline and skills to each posting.</p>
+      </div>
+    `;
+  }
+
+  function openModal() {
+    $("addModal").hidden = false;
+    $("fCompany").focus();
+  }
+
+  function closeModal() {
+    $("addModal").hidden = true;
+    $("addRoleForm").reset();
+  }
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+
+    if (btn.dataset.tab) {
+      document.querySelectorAll(".tabs button").forEach((tab) => {
+        tab.setAttribute("aria-selected", String(tab === btn));
+      });
+      $("sug").hidden = btn.dataset.tab !== "sug";
+      $("app").hidden = btn.dataset.tab !== "app";
+      $("cant").hidden = btn.dataset.tab !== "cant";
+      $("ins").hidden = btn.dataset.tab !== "ins";
+      if (btn.dataset.tab === "ins") renderInsights();
+      return;
+    }
+
+    if (btn.dataset.chance) {
+      activeChance = btn.dataset.chance;
+      document.querySelectorAll("#chanceFilters .pill").forEach((pill) => {
+        pill.setAttribute("aria-pressed", String(pill === btn));
+      });
+      renderSuggested();
+      return;
+    }
+
+    if (btn.dataset.apply !== undefined) {
+      const p = getAllSuggested()[Number(btn.dataset.apply)];
+      if (p) {
+        state.applied.unshift({
+          c: p[0],
+          r: p[1],
+          l: p[2],
+          h: p[3],
+          s: "Applied",
+          d: today()
+        });
+        saveState();
+        renderAll();
+      }
+      return;
+    }
+
+    if (btn.dataset.cant !== undefined) {
+      const p = getAllSuggested()[Number(btn.dataset.cant)];
+      if (p) {
+        if (!Array.isArray(state.cantApply)) state.cantApply = [];
+        state.cantApply.unshift({
+          c: p[0],
+          r: p[1],
+          l: p[2],
+          h: p[3],
+          why: p[4],
+          src: p[5] || "Indeed"
+        });
+        saveState();
+        renderAll();
+      }
+      return;
+    }
+
+    if (btn.dataset.restoreCant !== undefined) {
+      const idx = Number(btn.dataset.restoreCant);
+      if (Array.isArray(state.cantApply) && state.cantApply[idx]) {
+        state.cantApply.splice(idx, 1);
+        saveState();
+        renderAll();
+      }
+      return;
+    }
+
+    if (btn.dataset.notesIdx !== undefined) {
+      openNotesModal(Number(btn.dataset.notesIdx));
+      return;
+    }
+
+    if (btn.dataset.copyQuery !== undefined) {
+      const text = btn.dataset.copyQuery;
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        const prev = btn.textContent;
+        btn.textContent = "✓ Copied query";
+        setTimeout(() => {
+          if (btn.isConnected) btn.textContent = prev;
+        }, 1800);
+      } catch (err) {}
+      document.body.removeChild(ta);
+      return;
+    }
+
+    if (btn.dataset.remove !== undefined) {
+      const idx = Number(btn.dataset.remove);
+      if (btn.dataset.sure) {
+        state.applied.splice(idx, 1);
+        saveState();
+        renderAll();
+      } else {
+        btn.dataset.sure = "1";
+        btn.textContent = "Confirm";
+        btn.classList.add("confirm");
+        setTimeout(() => {
+          if (btn.isConnected) {
+            delete btn.dataset.sure;
+            btn.textContent = "Remove";
+            btn.classList.remove("confirm");
+          }
+        }, 3000);
+      }
+    }
+  });
+
+  document.addEventListener("change", (e) => {
+    const el = e.target;
+    if (el.dataset.emailCompany !== undefined) {
+      const company = el.dataset.emailCompany;
+      const role = el.dataset.emailRole;
+      const rk = roleKey(company, role);
+      if (!state.emails) state.emails = {};
+      state.emails[rk] = el.value.trim();
+      saveState();
+      if (!$("composeWin").hidden && activeCompose.company === company && activeCompose.role === role) {
+        $("composeTo").value = el.value.trim();
+        syncComposeMailto();
+      }
+    } else if (el.dataset.salaryCompany !== undefined) {
+      const company = el.dataset.salaryCompany;
+      const role = el.dataset.salaryRole;
+      const rk = roleKey(company, role);
+      if (!state.salaries) state.salaries = {};
+      state.salaries[rk] = el.value.trim();
+      saveState();
+    } else if (el.dataset.field) {
+      const idx = Number(el.dataset.idx);
+      if (state.applied[idx]) {
+        state.applied[idx][el.dataset.field] = el.value;
+        if (el.dataset.field === "s") {
+          el.className = "status-select " + el.value;
+        }
+        saveState();
+      }
+      renderStats();
+      renderInsights();
+    }
+  });
+
+  $("closeComposeBtn").addEventListener("click", closeCompose);
+  $("composeDiscardBtn").addEventListener("click", closeCompose);
+  $("composeTo").addEventListener("input", () => {
+    const rk = roleKey(activeCompose.company, activeCompose.role);
+    if (activeCompose.company && activeCompose.role) {
+      if (!state.emails) state.emails = {};
+      state.emails[rk] = $("composeTo").value.trim();
+      saveState();
+    }
+    syncComposeMailto();
+  });
+  $("composeSubject").addEventListener("input", syncComposeMailto);
+  $("composeMessage").addEventListener("input", syncComposeMailto);
+  $("attachResumeBtn").addEventListener("click", () => $("resumeFileInput").click());
+  $("resumeFileInput").addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (file) {
+      try { localStorage.setItem(RESUME_KEY, file.name); } catch (err) {}
+      updateResumeUI();
+    }
+  });
+  $("removeResumeBtn").addEventListener("click", () => {
+    $("resumeFileInput").value = "";
+    try { localStorage.removeItem(RESUME_KEY); } catch (err) {}
+    updateResumeUI();
+  });
+  $("composeCopyBtn").addEventListener("click", () => {
+    const text = `To: ${$("composeTo").value.trim()}\nSubject: ${$("composeSubject").value}\n\n${$("composeMessage").value}`;
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      $("composeCopyBtn").textContent = "✓ Copied!";
+      $("composeCopyBtn").classList.add("copied");
+      setTimeout(() => {
+        $("composeCopyBtn").textContent = "📋 Copy email";
+        $("composeCopyBtn").classList.remove("copied");
+      }, 2000);
+    } catch (err) {}
+    document.body.removeChild(ta);
+  });
+
+  $("searchInput").addEventListener("input", (e) => {
+    searchQuery = e.target.value;
+    renderSuggested();
+  });
+
+  $("goal").addEventListener("input", (e) => {
+    const val = Math.max(1, Math.min(500, Number(e.target.value) || 1));
+    state.goal = val;
+    saveState();
+    const weekAgo = Date.now() - 7 * 864e5;
+    const thisWeek = state.applied.filter((r) => r.d && new Date(r.d + "T00:00:00").getTime() >= weekAgo).length;
+    const pct = Math.min(100, Math.round((thisWeek / state.goal) * 100));
+    $("mt").style.width = pct + "%";
+    $("meterBar").setAttribute("aria-valuenow", String(pct));
+    $("mtx").textContent = `${thisWeek} of ${state.goal} this week`;
+  });
+
+  $("openAddModal").addEventListener("click", openModal);
+  $("closeAddModal").addEventListener("click", closeModal);
+  $("cancelAddModal").addEventListener("click", closeModal);
+  async function fetchFreshSuggestions() {
+    const btn = $("fetchMoreSuggestionsBtn");
+    const emptyBtn = $("emptyFetchMoreBtn");
+    if (btn) { btn.disabled = true; btn.textContent = "⏳ Finding roles…"; }
+    if (emptyBtn) { emptyBtn.disabled = true; emptyBtn.textContent = "⏳ Finding roles…"; }
+
+    const existing = new Set([
+      ...state.applied.map((r) => roleKey(r.c, r.r)),
+      ...(state.cantApply || []).map((r) => roleKey(r.c, r.r)),
+      ...getAllSuggested().map((p) => roleKey(p[0], p[1]))
+    ]);
+
+    const prompt = `Find 4 currently open or recent E-commerce / Category Management / Marketplace Manager jobs in India (Bangalore, Delhi/NCR, Gurugram, Mumbai, or Remote) with salary >= 11 LPA.
+Prefer roles from Indeed or official company portals. Avoid duplicates from this list: ${Array.from(existing).slice(0, 20).join(", ")}.
+
+Candidate profile:
+- 3 years experience as an e-commerce and category manager (Amazon, Walmart, eBay, Temu, P&L, pricing, inventory, Helium10, D2C & quick commerce).
+
+Return ONLY a valid JSON array (no markdown fences) of objects with exact keys:
+[
+  {
+    "company": "string",
+    "role": "string",
+    "location": "city or Remote",
+    "salary": "e.g. ₹12–18 LPA (est.)",
+    "callbackChance": "Strong | Good | Stretch",
+    "why": ["pointer 1", "pointer 2"],
+    "source": "Indeed",
+    "url": "direct URL if found, else empty string"
+  }
+]`;
+
+    try {
+      const result = await callGeminiWithBackoff({
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        tools: [{ google_search: {} }]
+      });
+      const rawText = result?.candidates?.[0]?.content?.parts
+        ?.map((p) => p.text || "")
+        .join("\n")
+        .trim();
+      const cleaned = (rawText || "").replace(/^```(?:json)?\s*/i, "").replace(/```$/i, "").trim();
+      const arrMatch = cleaned.match(/\[[\s\S]*\]/);
+      if (!arrMatch) throw new Error("No role list returned.");
+      const list = JSON.parse(arrMatch[0]);
+      if (!Array.isArray(list) || !list.length) throw new Error("No new roles found.");
+
+      let added = 0;
+      list.forEach((item) => {
+        const company = String(item.company || "").trim();
+        const role = String(item.role || "").trim();
+        if (!company || !role) return;
+        const rk = roleKey(company, role);
+        if (existing.has(rk)) return;
+        const salary = String(item.salary || "₹11–16 LPA (est.)").trim();
+        const parsedLpa = parseSalaryToLpa(salary);
+        if (parsedLpa !== null && parsedLpa < MIN_LPA) return;
+
+        if (!state.salaries) state.salaries = {};
+        state.salaries[rk] = salary;
+        const whyArr = Array.isArray(item.why) ? item.why : [String(item.why || "Matches your e-commerce & category profile.")];
+        const chance = ["Strong", "Good", "Stretch"].includes(item.callbackChance) ? item.callbackChance : "Good";
+        const src = String(item.source || "Indeed").trim();
+        const url = String(item.url || "").trim();
+
+        state.customSuggested.unshift([company, role, String(item.location || "India").trim(), chance, whyArr, src, `${role} ${company}`, url]);
+        existing.add(rk);
+        added++;
+      });
+
+      if (added > 0) {
+        saveState();
+        renderAll();
+        if ($("saveStatus")) $("saveStatus").textContent = `Added ${added} fresh 11 LPA+ role${added === 1 ? "" : "s"} & synced to cloud.`;
+      } else {
+        if ($("saveStatus")) $("saveStatus").textContent = "No brand-new 11 LPA+ roles found right now. Try again shortly.";
+      }
+    } catch (err) {
+      if ($("saveStatus")) $("saveStatus").textContent = "Could not fetch fresh roles right now (" + (err.message || "network error") + ").";
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "✨ Find fresh 11 LPA+ roles"; }
+      if (emptyBtn) { emptyBtn.disabled = false; emptyBtn.textContent = "✨ Find fresh 11 LPA+ roles"; }
+    }
+  }
+
+  $("fetchMoreSuggestionsBtn").addEventListener("click", fetchFreshSuggestions);
+
+  document.addEventListener("click", (e) => {
+    const id = e.target.id;
+    if (id === "emptyFetchMoreBtn") {
+      fetchFreshSuggestions();
+    } else if (id === "emptyImportBtn") {
+      openImportModal();
+    } else if (id === "emptyAddBtn") {
+      openModal();
+    } else if (id === "restoreDefaultsBtn") {
+      const appliedKeys = new Set(state.applied.map((r) => roleKey(r.c, r.r)));
+      let restoredCount = 0;
+      DEFAULT_SUGGESTED.forEach((p) => {
+        if (!appliedKeys.has(roleKey(p[0], p[1]))) {
+          restoredCount++;
+        }
+      });
+      if (restoredCount === 0) {
+        DEFAULT_SUGGESTED.forEach((p) => {
+          const cloneRole = `${p[1]} (Suggested)`;
+          if (!appliedKeys.has(roleKey(p[0], cloneRole))) {
+            state.customSuggested.push([p[0], cloneRole, p[2], p[3], p[4], p[5], p[6], p[7]]);
+          }
+        });
+        saveState();
+      }
+      searchQuery = "";
+      activeChance = "All";
+      $("searchInput").value = "";
+      document.querySelectorAll("#chanceFilters .pill").forEach((pill) => {
+        pill.setAttribute("aria-pressed", String(pill.dataset.chance === "All"));
+      });
+      renderSuggested();
+    }
+  });
+
+  let activeNoteRole = null;
+
+  function openNotesModal(idx) {
+    const r = state.applied[idx];
+    if (!r) return;
+    activeNoteRole = r;
+    const rk = roleKey(r.c, r.r);
+    if (!state.notes) state.notes = {};
+    const entry = state.notes[rk] || { text: "", prep: "" };
+
+    $("notesModalTitle").textContent = `${r.c} — Notes & Prep`;
+    $("notesRoleSubtitle").textContent = `${r.r} (${r.l}) · Status: ${r.s}`;
+    $("notesTextarea").value = entry.text || "";
+    $("prepError").hidden = true;
+    $("prepLoading").hidden = true;
+
+    if (entry.prep) {
+      $("prepOutput").textContent = entry.prep;
+      $("prepSection").hidden = false;
+    } else {
+      $("prepOutput").textContent = "";
+      $("prepSection").hidden = true;
+    }
+
+    $("notesModal").hidden = false;
+    $("notesTextarea").focus();
+  }
+
+  function closeNotesModal() {
+    $("notesModal").hidden = true;
+    activeNoteRole = null;
+    renderApplied();
+  }
+
+  async function generateInterviewPrep() {
+    if (!activeNoteRole) return;
+    const r = activeNoteRole;
+    const rk = roleKey(r.c, r.r);
+    const notesText = $("notesTextarea").value.trim();
+
+    if (!state.notes) state.notes = {};
+    state.notes[rk] = { ...(state.notes[rk] || {}), text: notesText };
+    saveState();
+
+    $("prepError").hidden = true;
+    $("prepLoading").hidden = false;
+    $("generatePrepBtn").disabled = true;
+
+    const prompt = `You are a career coach helping a candidate prepare for an interview.
+Candidate profile:
+- 3 years experience as an e-commerce and category manager
+- Marketplaces: Amazon, Walmart, eBay, Temu
+- Skills: P&L growth, category management, pricing, inventory, Excel, Helium10, compliance, D2C & quick commerce
+
+Target role:
+- Company: ${r.c}
+- Role: ${r.r}
+- Location: ${r.l}
+- Current status: ${r.s}
+
+Candidate's interview / application notes:
+"${notesText || "No specific notes added yet."}"
+
+Provide a concise, practical preparation plan using bullet points covering:
+1. Key topics / skills to review based on the role and notes
+2. Likely interview questions to expect
+3. Specific metrics or stories from the candidate's experience to highlight
+4. 1-2 smart questions to ask the interviewer`;
+
+    const payload = {
+      contents: [{ role: "user", parts: [{ text: prompt }] }]
+    };
+
+    try {
+      const result = await callGeminiWithBackoff(payload);
+      const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) throw new Error("No prep suggestions were returned.");
+      state.notes[rk].prep = text.trim();
+      saveState();
+      $("prepOutput").textContent = text.trim();
+      $("prepSection").hidden = false;
+    } catch (err) {
+      $("prepError").textContent = "Could not generate prep plan: " + (err.message || "Unknown error");
+      $("prepError").hidden = false;
+    } finally {
+      $("prepLoading").hidden = true;
+      $("generatePrepBtn").disabled = false;
+    }
+  }
+
+  $("closeNotesModal").addEventListener("click", closeNotesModal);
+  $("doneNotesModal").addEventListener("click", closeNotesModal);
+  $("notesModal").addEventListener("click", (e) => {
+    if (e.target === $("notesModal")) closeNotesModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !$("notesModal").hidden) closeNotesModal();
+  });
+  $("notesTextarea").addEventListener("input", () => {
+    if (!activeNoteRole) return;
+    const rk = roleKey(activeNoteRole.c, activeNoteRole.r);
+    if (!state.notes) state.notes = {};
+    state.notes[rk] = { ...(state.notes[rk] || {}), text: $("notesTextarea").value };
+    saveState();
+    $("notesSaveHint").textContent = "Saved";
+  });
+  $("generatePrepBtn").addEventListener("click", generateInterviewPrep);
+
+  let currentImageBase64 = null;
+  let currentImageMime = "image/png";
+  let extractedRoles = [];
+
+  function openImportModal() {
+    resetImportUI();
+    $("importModal").hidden = false;
+    $("jobLinkInput").focus();
+  }
+
+  function closeImportModal() {
+    $("importModal").hidden = true;
+    resetImportUI();
+  }
+
+  function resetImportUI() {
+    currentImageBase64 = null;
+    extractedRoles = [];
+    if ($("jobLinkInput")) $("jobLinkInput").value = "";
+    if ($("linkCompanyHint")) $("linkCompanyHint").value = "";
+    if ($("linkRoleHint")) $("linkRoleHint").value = "";
+    $("importLoading").hidden = true;
+    $("importError").hidden = true;
+    $("importError").textContent = "";
+    $("reviewSection").hidden = true;
+    $("reviewList").innerHTML = "";
+  }
+
+  function showImportError(msg) {
+    $("importError").textContent = msg;
+    $("importError").hidden = false;
+  }
+
+  function parseUrlFallback(rawUrl, companyHint, roleHint) {
+    let host = "";
+    let slug = "";
+    try {
+      const u = new URL(rawUrl);
+      host = u.hostname.replace(/^www\./i, "");
+      slug = decodeURIComponent(u.pathname).replace(/[-_/]+/g, " ").trim();
+    } catch (e) {}
+
+    const platform =
+      host.includes("linkedin.com") ? "LinkedIn" :
+      host.includes("indeed.com") ? "Indeed" :
+      host.includes("naukri.com") ? "Naukri" :
+      host.includes("wellfound.com") ? "Wellfound" :
+      host.includes("ashbyhq.com") ? "Ashby" :
+      host || "Direct link";
+
+    const jobId = extractJobId(rawUrl);
+    const cleanSlug = slug.replace(/\b(jobs?|view|careers?|apply|\d{5,})\b/gi, " ").replace(/\s+/g, " ").trim();
+
+    return {
+      company: (companyHint || "").trim() || (platform === "LinkedIn" || platform === "Indeed" ? platform : cleanSlug.split(" ").slice(0, 2).join(" ") || "Company"),
+      role: (roleHint || "").trim() || (jobId ? `Role #${jobId}` : (cleanSlug || "Role from link")),
+      location: "Remote / India",
+      callbackChance: "Good",
+      salary: "Not listed",
+      whyItFits: `Added from ${platform}${jobId ? ` (Job ID ${jobId})` : ""}. Review and edit details before saving.`,
+      dateApplied: today(),
+      source: platform,
+      url: rawUrl
+    };
+  }
+
+  async function callGeminiWithBackoff(payload, retries = 3) {
+    const apiKey = "";
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+    let delay = 1000;
+    for (let attempt = 0; attempt <= retries; attempt++) {
+      try {
+        const response = await fetch(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (response.status === 429 && attempt < retries) {
+          await new Promise((res) => setTimeout(res, delay));
+          delay *= 2;
+          continue;
+        }
+        if (!response.ok) {
+          throw new Error(`API returned status ${response.status}`);
+        }
+        return await response.json();
+      } catch (err) {
+        if (attempt === retries) throw err;
+        await new Promise((res) => setTimeout(res, delay));
+        delay *= 2;
+      }
+    }
+  }
+
+  async function fetchRoleFromLink(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const rawUrl = ($("jobLinkInput").value || "").trim();
+    const companyHint = ($("linkCompanyHint").value || "").trim();
+    const roleHint = ($("linkRoleHint").value || "").trim();
+
+    if (!rawUrl || !/^https?:\/\//i.test(rawUrl)) {
+      showImportError("Please enter a valid http:// or https:// job posting link.");
+      return;
+    }
+
+    $("importError").hidden = true;
+    $("reviewSection").hidden = true;
+    $("importLoading").hidden = false;
+    $("extractBtn").disabled = true;
+
+    const localToday = today();
+    const fallback = parseUrlFallback(rawUrl, companyHint, roleHint);
+
+    const prompt = `Look up this job posting URL and extract its details using Google Search if available:
+URL: ${rawUrl}
+${companyHint ? `Company hint: ${companyHint}` : ""}
+${roleHint ? `Role hint: ${roleHint}` : ""}
+
+Candidate profile:
+- 3 years experience as an e-commerce and category manager (Amazon, Walmart, eBay, Temu, P&L, pricing, inventory, Helium10, D2C & quick commerce).
+
+Return ONLY valid JSON (no markdown fences) with these exact keys:
+{
+  "company": "string",
+  "role": "string",
+  "location": "exact city or Remote",
+  "salary": "CTC/salary range if known, else Not listed",
+  "callbackChance": "Strong | Good | Stretch",
+  "whyItFits": "1-2 concise sentences",
+  "source": "platform name (e.g. LinkedIn, Indeed, Ashby, Careers)"
+}`;
+
+    const payload = {
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      tools: [{ google_search: {} }]
+    };
+
+    try {
+      const result = await callGeminiWithBackoff(payload);
+      const rawText = result?.candidates?.[0]?.content?.parts
+        ?.map((p) => p.text || "")
+        .join("\n")
+        .trim();
+
+      let parsed = null;
+      if (rawText) {
+        const cleaned = rawText.replace(/^```(?:json)?\s*/i, "").replace(/```$/i, "").trim();
+        const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
+        if (jsonMatch) {
+          parsed = JSON.parse(jsonMatch[0]);
+        }
+      }
+
+      const item = parsed && typeof parsed === "object" ? parsed : fallback;
+      let salaryVal = String(item.salary || fallback.salary || "").trim();
+      const companyName = companyHint || String(item.company || fallback.company).trim();
+      const roleName = roleHint || String(item.role || fallback.role).trim();
+      const locName = String(item.location || fallback.location).trim();
+
+      if (!salaryVal || /^not\s*listed$/i.test(salaryVal) || /^unknown$/i.test(salaryVal)) {
+        salaryVal = await fetchSalaryEstimate(companyName, roleName, locName);
+      }
+
+      extractedRoles = [{
+        selected: true,
+        company: companyName,
+        role: roleName,
+        location: locName,
+        salary: salaryVal,
+        callbackChance: ["Strong", "Good", "Stretch"].includes(item.callbackChance) ? item.callbackChance : "Good",
+        whyItFits: String(item.whyItFits || fallback.whyItFits).trim(),
+        dateApplied: localToday,
+        source: String(item.source || fallback.source).trim(),
+        url: rawUrl
+      }];
+      renderReviewList();
+    } catch (err) {
+      // Fallback to a prefilled editable card so the user is never blocked by fetch errors
+      extractedRoles = [fallback];
+      renderReviewList();
+      showImportError("Could not auto-fetch all fields from that link (" + (err.message || "network error") + "). I prefilled what I could below—edit and click Add to Already applied.");
+    } finally {
+      $("importLoading").hidden = true;
+      $("extractBtn").disabled = false;
+    }
+  }
+
+  async function fetchSalaryEstimate(company, role, location) {
+    if (!company || !role) return "Not listed";
+    const prompt = `Estimate the typical annual CTC/salary range in INR LPA (e.g. "₹11–18 LPA (est.)") for this role using Google Search if available:
+Company: ${company}
+Role: ${role}
+Location: ${location || "India"}
+
+Reply with ONLY the short salary range string (e.g. "₹12–18 LPA (est.)"). If genuinely unknown, reply "Not listed".`;
+    try {
+      const result = await callGeminiWithBackoff({
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        tools: [{ google_search: {} }]
+      });
+      const text = result?.candidates?.[0]?.content?.parts
+        ?.map((p) => p.text || "")
+        .join(" ")
+        .trim();
+      if (text && text.length <= 45) return text;
+    } catch (err) {}
+    return "Not listed";
+  }
+
+  function renderReviewList() {
+    $("reviewCountLabel").textContent = "Fetched role details — review & add";
+    $("reviewList").innerHTML = extractedRoles
+      .map((item, i) => `
+        <div class="review-card">
+          <input type="checkbox" data-rev-check="${i}" ${item.selected ? "checked" : ""} aria-label="Select ${esc(item.company)}">
+          <div>
+            <div class="review-grid">
+              <input type="text" data-rev-field="company" data-rev-idx="${i}" value="${esc(item.company)}" placeholder="Company">
+              <input type="text" data-rev-field="role" data-rev-idx="${i}" value="${esc(item.role)}" placeholder="Role">
+              <input type="text" data-rev-field="location" data-rev-idx="${i}" value="${esc(item.location)}" placeholder="City / Remote">
+              <select data-rev-field="callbackChance" data-rev-idx="${i}">
+                <option value="Strong"${item.callbackChance === "Strong" ? " selected" : ""}>Strong</option>
+                <option value="Good"${item.callbackChance === "Good" ? " selected" : ""}>Good</option>
+                <option value="Stretch"${item.callbackChance === "Stretch" ? " selected" : ""}>Stretch</option>
+              </select>
+            </div>
+            <div class="review-grid" style="grid-template-columns:1fr 1fr;">
+              <input type="text" data-rev-field="salary" data-rev-idx="${i}" value="${esc(item.salary || "")}" placeholder="CTC / Salary (e.g., 12 LPA)">
+              <input type="text" data-rev-field="source" data-rev-idx="${i}" value="${esc(item.source || "")}" placeholder="Source (e.g., LinkedIn)">
+            </div>
+            <input type="text" class="review-why" data-rev-field="whyItFits" data-rev-idx="${i}" value="${esc(item.whyItFits)}" placeholder="Why it fits you">
+            <div class="review-meta">
+              <span>Link: <strong>${esc(item.url || "")}</strong></span>
+              <label style="display:inline-flex;align-items:center;gap:6px;">
+                Date applied:
+                <input type="date" data-rev-field="dateApplied" data-rev-idx="${i}" value="${esc(item.dateApplied)}" style="padding:3px 6px;font-size:12px;">
+              </label>
+            </div>
+          </div>
+        </div>
+      `)
+      .join("");
+    $("reviewSection").hidden = false;
+  }
+
+  $("openImportModal").addEventListener("click", openImportModal);
+  $("closeImportModal").addEventListener("click", closeImportModal);
+  $("cancelImportModal").addEventListener("click", closeImportModal);
+  $("importModal").addEventListener("click", (e) => {
+    if (e.target === $("importModal")) closeImportModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !$("importModal").hidden) closeImportModal();
+  });
+
+  $("linkFetchForm").addEventListener("submit", fetchRoleFromLink);
+
+  $("reviewList").addEventListener("change", (e) => {
+    const el = e.target;
+    if (el.dataset.revCheck !== undefined) {
+      extractedRoles[Number(el.dataset.revCheck)].selected = el.checked;
+    } else if (el.dataset.revField) {
+      extractedRoles[Number(el.dataset.revIdx)][el.dataset.revField] = el.value;
+    }
+  });
+
+  $("confirmImportBtn").addEventListener("click", () => {
+    const toAdd = extractedRoles.filter((r) => r.selected && r.company && r.role);
+    if (!toAdd.length) {
+      showImportError("Please enter a company and role name before adding.");
+      return;
+    }
+    toAdd.reverse().forEach((r) => {
+      if (r.salary && r.salary.trim() && r.salary.trim().toLowerCase() !== "not listed") {
+        if (!state.salaries) state.salaries = {};
+        state.salaries[roleKey(r.company, r.role)] = r.salary.trim();
+      }
+      if (r.whyItFits && r.whyItFits.trim()) {
+        if (!state.notes) state.notes = {};
+        const rk = roleKey(r.company, r.role);
+        const existing = state.notes[rk] || { text: "", prep: "" };
+        const linkLine = r.url ? `Link: ${r.url}` : "";
+        const combined = [existing.text, linkLine, r.whyItFits.trim()].filter(Boolean).join("\n");
+        state.notes[rk] = { ...existing, text: combined };
+      }
+      state.applied.unshift({
+        c: r.company,
+        r: r.role,
+        l: r.location,
+        h: r.callbackChance,
+        s: "Applied",
+        d: r.dateApplied || today()
+      });
+    });
+    saveState();
+    closeImportModal();
+    renderAll();
+    const appTabBtn = $("apptab");
+    if (appTabBtn) appTabBtn.click();
+  });
+
+  initTheme();
+  loadState();
+  renderAll();
+</script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+  import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+  import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+  const statusEl = document.getElementById("saveStatus");
+  let cloudReady = false;
+  let cloudDocRef = null;
+  let saveTimer = null;
+
+  function setStatus(msg) {
+    if (statusEl) statusEl.textContent = msg;
+  }
+
+  async function initCloudSync() {
+    try {
+      if (typeof __firebase_config === "undefined") {
+        setStatus("Saved locally in this browser (cloud sync activates automatically when hosted).");
+        return;
+      }
+      const firebaseConfig = JSON.parse(__firebase_config);
+      const appId = typeof __app_id !== "undefined" ? __app_id : "default-app-id";
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+
+      if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+        await signInWithCustomToken(auth, __initial_auth_token);
+      } else {
+        await signInAnonymously(auth);
+      }
+
+      const user = auth.currentUser;
+      if (!user) return;
+
+      cloudDocRef = doc(db, "artifacts", appId, "users", user.uid, "dashboard", "state");
+      const snap = await getDoc(cloudDocRef);
+      if (snap.exists()) {
+        const data = snap.data();
+        if (data && Array.isArray(data.applied)) {
+          state = {
+            applied: data.applied,
+            cantApply: Array.isArray(data.cantApply) ? data.cantApply : [],
+            customSuggested: Array.isArray(data.customSuggested) ? data.customSuggested : [],
+            emails: data.emails && typeof data.emails === "object" ? data.emails : {},
+            salaries: data.salaries && typeof data.salaries === "object" ? data.salaries : {},
+            notes: data.notes && typeof data.notes === "object" ? data.notes : {},
+            goal: Math.max(1, Math.min(500, Number(data.goal) || 6))
+          };
+          renderAll();
+        }
+      } else {
+        await setDoc(cloudDocRef, { ...state, updatedAt: Date.now() });
+      }
+
+      cloudReady = true;
+      setStatus("Cloud sync active — your dashboard saves automatically.");
+
+      const originalSaveState = window.saveState || saveState;
+      window.saveState = function () {
+        originalSaveState();
+        if (!cloudReady || !cloudDocRef) return;
+        clearTimeout(saveTimer);
+        setStatus("Saving to cloud…");
+        saveTimer = setTimeout(async () => {
+          try {
+            await setDoc(cloudDocRef, { ...state, updatedAt: Date.now() });
+            setStatus("All changes saved to cloud.");
+          } catch (err) {
+            setStatus("Saved locally (cloud sync paused).");
+          }
+        }, 400);
+      };
+    } catch (err) {
+      setStatus("Saved locally in this browser.");
+    }
+  }
+
+  initCloudSync();
+</script>
+</body>
+</html>
